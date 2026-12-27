@@ -186,6 +186,7 @@ predictors when their surveys contain those outcomes.
 ```r
 result <- MasterP(                                        # Fit, extend, and jointly rake the frame.
   mother_frame,                                           # Original population cells and their counts.
+  minimum_slope_support = 10L,                            # Default for all extensions.
   extensions = list(                                      # Add outcome columns in the order listed.
     presidential = list(                                  # Choose the first outcome column name.
       survey = presidential_survey,                       # Survey with a matching presidential column.
@@ -240,6 +241,7 @@ result$aggregates$state_presidential                      # Inspect the presiden
 | Progress | Current step and completed fit stages, prediction batches, and raking batches/draws. ETA starts after the first unit and updates with observed pace. |
 | `verbose = TRUE` | Show solver iterations and every progress update in the console. |
 | `log_file` / `result$log_file` | Choose / inspect the log path. Default is timestamped in `data/output/masterp_logs/`. Includes detailed trace, warnings, and failures. |
+| `minimum_slope_support` | Minimum mean support per varying slope (default `10L`). Use `0L` to disable this screen. An extension’s `fit = list(..., minimum_slope_support = 5L)` overrides the run setting for that outcome. |
 | `fit` | Predictors, outcome order, nonvoter label, splines, solver controls, and stage area covariates. Default predictors are the survey–input-frame column intersection. |
 | `register_frame = TRUE` | Register the extension's population levels during fitting. |
 | `predict` | Row batching and unseen-level options. Predictions stay in memory by default. For `write_files = TRUE`, give each exporting extension its own `output_dir`. |
@@ -304,6 +306,7 @@ fit <- fit_sequential_logit(
   area_covariates = area_covariates,
   no_vote = "No Vote",
   depth = 4,
+  minimum_slope_support = 10L,
   predictors = c("municipality", "gender", "age_group", "education"),
   frame = frame
 )
@@ -416,8 +419,14 @@ effects and interactions. [Goplerud, supplement §A.4](https://mgoplerud.com/pap
 2. **Within-group slopes.** For each retained level $`g`$, let $`s_g`$ count eligible
    respondents whose actual slope value (including products) differs from the
    level's most frequent exact value, weighted by trial counts. Constant levels
-   give $`s_g=0`$. Drop the slope and grouped smooth if
-   $`\sum_g s_g/|G|<10`$. Logs record `sparse_random_slopes` and
+   give $`s_g=0`$. Retain the slope through this screen when the mean
+   $`\sum_g s_g/|G|`$ is at least `minimum_slope_support` (default `10L`).
+   Each retained level adds one slope coefficient. This provides a respondent-based
+   support budget for the additional slope coefficients. Individual levels may
+   fall below the cutoff. If the mean falls short, drop the slope and its grouped
+   smooth across all levels. Set `minimum_slope_support = 0L` to disable only
+   this screen. The separate `minimum_support` setting determines which levels
+   enter the average. Logs record `minimum_slope_support`, `sparse_random_slopes` and
    `sparse_random_slope_mean_support`. Only retained linear-block levels get fitted
    spline deviations. Screened respondents still inform the global curve and
    other applicable terms. At prediction a screened or unseen level shares a

@@ -105,11 +105,14 @@ main <- function() {
                       error = conditionMessage)
   stopifnot(is.character(message), grepl("separate predict$output_dir", message, fixed = TRUE))
   work <- file.path(scratch, "unused-prefit")
-  full <- MasterP(frame, specs, aggregate_by = list(total = character()), areas_per_batch = 1L,
+  specs$second_vote$fit$minimum_slope_support <- 0L
+  full <- MasterP(frame, specs, minimum_slope_support = 7L, aggregate_by = list(total = character()), areas_per_batch = 1L,
                   pre_rake_mode = "temporary", pre_rake_dir = work,
                   log_file = file.path(scratch, "masterp.log"))
   total <- full$aggregates$total
-  stopifnot(nrow(full$frame) == nrow(frame) * length(choices)^2L, !dir.exists(work),
+  stopifnot(all(full$fit_info$vote$fit_log$minimum_slope_support == 7L),
+            all(full$fit_info$second_vote$fit_log$minimum_slope_support == 0L),
+            nrow(full$frame) == nrow(frame) * length(choices)^2L, !dir.exists(work),
             max(abs(unlist(total[population]) - colSums(frame[population]))) < 1e-8,
             any(grepl("MasterP finished", readLines(full$log_file), fixed = TRUE)))
   for (outcome in names(specs)) {

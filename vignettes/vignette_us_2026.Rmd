@@ -212,6 +212,7 @@ The counts below refer to eligible respondents at that stage.
 # Try two-way interactions. Count support in respondents, not aggregated cells.
 requested_depth <- 2L
 minimum_support <- 10L
+minimum_slope_support <- 10L
 # Draw count for the later prediction run. The pre-fit audit draws nothing.
 n_draws <- 125L
 # The House model additionally conditions on each respondent’s presidential choice.
@@ -243,7 +244,8 @@ prepare_model <- function(spec) {
       stage, "district_id", requested_depth, splines = TRUE,
       area_predictors = setdiff(names(stage), spec$predictors),
       observations = sum(trials), trials = trials[eligible],
-      minimum_support = minimum_support, successes = success[eligible]
+      minimum_support = minimum_support, minimum_slope_support = minimum_slope_support,
+      successes = success[eligible]
     )
     selected$excluded_respondents <- aggregated$omitted
     selected
@@ -263,9 +265,12 @@ preflight <- lapply(model_specs, prepare_model)
    nonzero entries. A random group level needs at least 10 respondents
    for the whole intercept-and-slopes vector to enter the likelihood.
    Keep the group only if at least two levels meet that cutoff.
-   A varying slope also needs, on average, at least 10 informative
-   respondents per retained group. Within a group, this counts respondents
-   whose slope value differs from its most common value.
+   For each varying slope, count eligible respondents whose predictor value
+   differs from their group's most frequent exact value. The mean across
+   retained groups must reach `minimum_slope_support` (10 here). Each retained
+   group adds one slope coefficient. This provides a respondent-based support
+   budget for the additional slope coefficients. Set the cutoff to `0L` to
+   disable this screen in both the audit and the fits.
 3. **Screen the fixed design for collinearity.** Weight each row by the
    square root of its trial count and scale each column to unit length.
    The condition indices are `largest singular value / each singular
@@ -478,7 +483,7 @@ Their sum matches the dropped-coefficient count in Table 4.
 - **Within-group slope support.** A varying slope averaged fewer than
   10 informative respondents per retained group, so the slope was
   dropped across all groups. A respondent counts as informative if
-  their slope value differs from the group's most common value.
+  their slope value differs from the group's most frequent exact value.
 - **Fixed collinearity.** A fixed coefficient was removed to bring the
   maximum condition index below 30.
 - **Redundant group intercepts.** A crossed grouping repeated one of
@@ -861,7 +866,8 @@ fit_us_model <- function(filename, extension, predictors, seed, label) {
     area_covariates = area_covariates, no_vote = "No Vote", outcome_order = vote_order,
     predictors = predictors, depth = requested_depth, splines = TRUE, control = control,
     tolerance_parameters = parameter_tolerance, tolerance_elbo = 0, max_iterations = max_iterations,
-    minimum_support = minimum_support, depth_support_dir = depth_support_dir,
+    minimum_support = minimum_support, minimum_slope_support = minimum_slope_support,
+    depth_support_dir = depth_support_dir,
     interaction_support_log = file.path(outputs$diagnostics, paste0(label, "_interaction_support.csv")),
     log_file = file.path(outputs$diagnostics, paste0(label, "_fit_log.csv"))
   )

@@ -6,7 +6,7 @@
 MasterP(mother_frame, extensions, n_draws = NULL, count_variable = "N", aggregate_by = list(),
     tolerance = 1e-12, max_iterations = 1000L, keep_fits = FALSE, pre_rake_mode = "auto",
     pre_rake_dir = NULL, area_variable = NULL, parent_area_variable = NULL, areas_per_batch = NULL,
-    verbose = FALSE, log_file = NULL)
+    verbose = FALSE, log_file = NULL, minimum_slope_support = 10L)
 }
 \arguments{
   \item{mother_frame}{Original population cells and their counts.}
@@ -22,6 +22,7 @@ MasterP(mother_frame, extensions, n_draws = NULL, count_variable = "N", aggregat
   \item{area_variable}{Name of the column identifying areas.}
   \item{parent_area_variable}{Optional column naming the preferred geographic batch for each area.}
   \item{areas_per_batch}{Optional number of areas per batch. Calibration margins that span areas keep their areas together.}
+  \item{minimum_slope_support}{Minimum mean number of eligible respondents per retained level whose predictor value differs from their level's most frequent exact value. This provides a respondent-based support budget for the additional slope coefficients. Supply a nonnegative integer (default \code{10L}) or use \code{0L} to disable slope screening. An extension's \code{fit} list can override this setting. See \code{\link{fit_sequential_logit}}.}
   \item{verbose}{Whether to print pipeline progress.}
   \item{log_file}{Path for the run log or, when fitting directly, the stage log CSV.}
 }

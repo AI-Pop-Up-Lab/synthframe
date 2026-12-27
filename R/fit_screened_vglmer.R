@@ -1,6 +1,13 @@
+validate_minimum_slope_support <- function(value) {
+  if (!is.numeric(value) || length(value) != 1L || !is.finite(value) ||
+      value < 0 || value != floor(value)) {
+    stop("minimum_slope_support must be a nonnegative integer.")
+  }
+}
+
 # Encode retained random levels as ordinary vglmer terms. The original
 # grouping column stays available for any spline that uses it.
-prepare_sequential_fit <- function(design) {
+prepare_sequential_fit <- function(design, minimum_slope_support = 10L) {
   data <- design$data
   random <- character()
   prediction <- list()
@@ -58,12 +65,12 @@ prepare_sequential_fit <- function(design) {
       redundant_intercepts <- c(redundant_intercepts, key)
       next
     }
-    if (slope != "1") {
+    if (slope != "1" && minimum_slope_support > 0) {
       columns <- strsplit(slope, ":", fixed = TRUE)[[1L]]
       group_rows <- supported_rows[[i]]
       values <- Reduce(`*`, lapply(data[columns], `[`, group_rows$rows))
       average <- mean_varying_slope_support(values, group_rows$levels, group_rows$trials)
-      if (average < 10) {
+      if (average < minimum_slope_support) {
         sparse_slopes[key] <- average
         next
       }

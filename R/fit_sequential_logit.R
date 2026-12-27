@@ -9,7 +9,8 @@ fit_sequential_logit <- function(auxiliary_survey, extension_variable, area_vari
                                  tolerance_parameters = NULL, tolerance_elbo = NULL,
                                  max_iterations = NULL, interaction_support_log = NULL,
                                  depth_support_dir = NULL, minimum_support = -1L,
-                                 progress = NULL, solver_trace = FALSE) {
+                                 progress = NULL, solver_trace = FALSE,
+                                 minimum_slope_support = 10L) {
   # The outcome and area ID are separate survey columns.
   if (!is.character(extension_variable) || length(extension_variable) != 1L ||
       !is.character(area_variable) || length(area_variable) != 1L ||
@@ -25,6 +26,7 @@ fit_sequential_logit <- function(auxiliary_survey, extension_variable, area_vari
   if (!is.logical(splines) || length(splines) != 1L || is.na(splines)) {
     stop("splines must be TRUE or FALSE.")
   }
+  validate_minimum_slope_support(minimum_slope_support)
   if (is.null(minimum_support)) minimum_support <- -1L
   if (!is.numeric(minimum_support) || length(minimum_support) != 1L ||
       !is.finite(minimum_support) || minimum_support < -1 ||
@@ -129,6 +131,7 @@ fit_sequential_logit <- function(auxiliary_survey, extension_variable, area_vari
                         cells = sum(at_risk), areas = length(unique(stage[[area_variable]])),
                         omitted_survey_rows = survey$omitted, requested_depth = depth,
                         fitted_depth = NA_real_, minimum_support = minimum_support,
+                        minimum_slope_support = minimum_slope_support,
                         max_iterations = if (is.null(max_iterations)) NA_integer_ else max_iterations,
                         engine = "vglmer", status = "started", error = "")
     fit_log[i, names(stage_start)] <- stage_start
@@ -143,7 +146,8 @@ fit_sequential_logit <- function(auxiliary_survey, extension_variable, area_vari
         if (!requireNamespace("vglmer", quietly = TRUE)) stop("Install vglmer to fit the model.")
         selection <- select_sequential_stage_design(
           stage, area_variable, depth, splines, area_predictors, observations, no_interactions,
-          successes[at_risk] + failures[at_risk], minimum_support, successes[at_risk]
+          successes[at_risk] + failures[at_risk], minimum_support, successes[at_risk],
+          minimum_slope_support = minimum_slope_support
         )
         design <- selection$design
         prepared <- selection$prepared
@@ -309,7 +313,8 @@ select_sequential_stage_design <- function(stage, area_variable, depth, splines,
                                            area_predictors, observations,
                                            no_interactions = character(),
                                            trials = rep(1, nrow(stage)), minimum_support = -1L,
-                                           successes = numeric(length(trials))) {
+                                           successes = numeric(length(trials)),
+                                           minimum_slope_support = 10L) {
   # Start from the requested depth at every stage.
   # Interaction orders beyond the number of predictors give the same formula.
   # Include the requested depth once, then try smaller depth values.
@@ -325,7 +330,7 @@ select_sequential_stage_design <- function(stage, area_variable, depth, splines,
     design$depth <- candidate
     design$data$.success <- successes
     design$data$.failure <- trials - successes
-    prepared <- prepare_sequential_fit(design)
+    prepared <- prepare_sequential_fit(design, minimum_slope_support)
     attempted <- c(attempted, paste0(candidate, "=", design$parameter_count, " -> ",
                                      prepared$estimated_parameters,
                                      if (!prepared$hierarchical) " (no random effect or spline)"))

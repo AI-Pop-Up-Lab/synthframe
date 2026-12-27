@@ -3,17 +3,20 @@ MasterP <- function(mother_frame, extensions, n_draws = NULL, count_variable = "
                     aggregate_by = list(), tolerance = 1e-12, max_iterations = 1000L,
                     keep_fits = FALSE, pre_rake_mode = "auto", pre_rake_dir = NULL,
                     area_variable = NULL, parent_area_variable = NULL, areas_per_batch = NULL,
-                    verbose = FALSE, log_file = NULL) {
+                    verbose = FALSE, log_file = NULL, minimum_slope_support = 10L) {
   log <- masterp_logger(log_file, verbose)
   on.exit(log$close(), add = TRUE)
   log$run(masterp_execute(mother_frame, extensions, n_draws, count_variable, aggregate_by,
                           tolerance, max_iterations, keep_fits, pre_rake_mode, pre_rake_dir,
-                          area_variable, parent_area_variable, areas_per_batch, log))
+                          area_variable, parent_area_variable, areas_per_batch, log,
+                          minimum_slope_support))
 }
 
 masterp_execute <- function(mother_frame, extensions, n_draws, count_variable, aggregate_by,
                             tolerance, max_iterations, keep_fits, pre_rake_mode, pre_rake_dir,
-                            area_variable, parent_area_variable, areas_per_batch, log) {
+                            area_variable, parent_area_variable, areas_per_batch, log,
+                            minimum_slope_support) {
+  validate_minimum_slope_support(minimum_slope_support)
   log$write("Validating population frame, extension specifications, and calibration targets")
   pre_rake_mode <- match.arg(pre_rake_mode, c("auto", "memory", "temporary", "keep"))
   if (pre_rake_mode == "keep" && is.null(pre_rake_dir)) {
@@ -56,6 +59,11 @@ masterp_execute <- function(mother_frame, extensions, n_draws, count_variable, a
     masterp_options(spec$fit, setdiff(names(formals(fit_sequential_logit)),
                                       c("auxiliary_survey", "extension_variable", "frame",
                                         "progress", "solver_trace")), "fit")
+    if (is.null(spec$fit$minimum_slope_support)) {
+      extensions[[outcome]]$fit$minimum_slope_support <- minimum_slope_support
+    } else {
+      validate_minimum_slope_support(spec$fit$minimum_slope_support)
+    }
     masterp_options(spec$predict, setdiff(names(formals(predict_sequential_logit)),
                                          c("fit", "frame", "n_draws", "count_variable", "progress")), "predict")
     if (isTRUE(spec$predict$write_files)) {

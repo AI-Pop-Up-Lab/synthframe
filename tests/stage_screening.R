@@ -15,6 +15,27 @@ check_stage_screening <- function() {
     log
   }
 
+  # The retained levels contribute 0 and 20 respondents. The third is screened.
+  slope_design <- function(values, ...) {
+    stage <- data.frame(area = factor(c("a", "b", "b", "c")), x = values)
+    select_sequential_stage_design(stage, "area", 2L, FALSE, character(), 85L,
+      trials = c(30, 30, 20, 5), minimum_support = 10L, ...)$prepared
+  }
+  x <- c(5, 5, 7, 9)
+  boundary <- slope_design(x)
+  stricter <- slope_design(x, minimum_slope_support = 11L)
+  constant <- c(5, 7, 7, 9)
+  disabled <- slope_design(constant, minimum_slope_support = 0L)
+  stopifnot(!length(boundary$sparse_random_slopes),
+            stricter$sparse_random_slopes[["area:x"]] == 10,
+            boundary$estimated_parameters == stricter$estimated_parameters + 2,
+            slope_design(constant)$sparse_random_slopes[["area:x"]] == 0,
+            disabled$estimated_parameters == boundary$estimated_parameters)
+  for (value in list(-1, 0.5, Inf, NA_real_, c(1, 2), "10")) {
+    error <- tryCatch(fit(data.frame(), minimum_slope_support = value), error = conditionMessage)
+    stopifnot(grepl("minimum_slope_support", error, fixed = TRUE))
+  }
+
   # With 40 and 4 eligible people, the cutoff can leave two, one or zero levels.
   survey <- data.frame(area = rep(c("a", "b"), c(40, 4)), vote = rep(c("A", "B"), 22))
   baseline <- fit(survey, minimum_support = 0)

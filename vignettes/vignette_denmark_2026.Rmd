@@ -78,11 +78,18 @@ the solver produced a model. With the settings below, convergence requires
 `max_parameter_change` to fall below 0.01. If a stage reaches 100
 iterations at or above that threshold, its predictions use the last iterate.
 
+For each varying slope, we count eligible respondents whose predictor value
+differs from their group's most frequent exact value. We require an average
+of at least 10 across retained groups (`minimum_slope_support = 10L`).
+This provides a respondent-based support budget for the additional slope
+coefficients. Set `minimum_slope_support = 0L` to disable only this screen.
+
 *Snippet 4. Fit and save the sequential vote-choice stages.*
 
 ```{r fit, message=FALSE, warning=FALSE, results="hide"}
 requested_depth <- 4L
 minimum_support <- 10L
+minimum_slope_support <- 10L
 set.seed(2026)
 control <- vglmer::vglmer_control(quiet = FALSE, print_prog = 1L)
 fit <- withCallingHandlers(
@@ -91,6 +98,7 @@ fit <- withCallingHandlers(
     no_vote = no_vote, outcome_order = cells$outcome_order,
     predictors = predictors, frame = frame, depth = requested_depth,
     splines = TRUE, control = control, minimum_support = minimum_support,
+    minimum_slope_support = minimum_slope_support,
     tolerance_parameters = 0.01, tolerance_elbo = 0, max_iterations = 100L,
     interaction_support_log = file.path(outputs$diagnostics, "interaction_support.csv"),
     log_file = file.path(outputs$diagnostics, "fit_log.csv")
