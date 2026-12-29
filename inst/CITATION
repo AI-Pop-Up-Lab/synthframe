@@ -1,0 +1,16 @@
+version <- meta$Version
+url <- "https://github.com/AI-Pop-Up-Lab/synthframe"
+
+bibentry(
+  bibtype = "Manual",
+  key = "cerina_jonaitis_2026_synthframe",
+  title = "{SynthFrame}",
+  author = c(person("Roberto", "Cerina"), person("Danielius", "Jonaitis")),
+  year = "2026",
+  note = paste("R package version", version),
+  url = url,
+  textVersion = paste0(
+    "Cerina, R., & Jonaitis, D. (2026). SynthFrame (Version ", version,
+    ") [Computer software]. GitHub. ", url
+  )
+)
