@@ -3,6 +3,7 @@
 ^\.codex$
 ^data$
 ^dist$
+^manual\.pdf$
 ^vignettes$
 ^LICENSE\.md$
 ^R/us_fit_cache\.R$

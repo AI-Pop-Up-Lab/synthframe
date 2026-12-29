@@ -1,7 +1,7 @@
 Package: synthframe
 Type: Package
 Title: Extend Population Stratification Frames with Survey Outcomes
-Version: 0.1.0
+Version: 0.1.1
 Authors@R: c(
     person("Roberto", "Cerina", email = "51832016+robertocerinaprojects@users.noreply.github.com",
            role = c("aut", "cre")),

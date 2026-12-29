@@ -2,11 +2,15 @@
 
 SynthFrame extends population stratification frames with categorical survey outcomes.
 
+The [R reference manual](manual.pdf) includes examples for every exported function.
+To rebuild it from the repository root with R and LaTeX installed, run
+`R_RD4PDF=times,hyper R CMD Rd2pdf --no-preview --force --output=manual.pdf .`.
+
 ## Suggested citation
 
 **APA**
 
-Cerina, R., & Jonaitis, D. (2026). *SynthFrame* (Version 0.1.0) [Computer software]. [GitHub](https://github.com/AI-Pop-Up-Lab/synthframe)
+Cerina, R., & Jonaitis, D. (2026). *SynthFrame* (Version 0.1.1) [Computer software]. [GitHub](https://github.com/AI-Pop-Up-Lab/synthframe)
 
 **BibTeX**
 
@@ -15,7 +19,7 @@ Cerina, R., & Jonaitis, D. (2026). *SynthFrame* (Version 0.1.0) [Computer softwa
   title   = {{SynthFrame}},
   author  = {Roberto Cerina and Danielius Jonaitis},
   year    = {2026},
-  note    = {R package version 0.1.0},
+  note    = {R package version 0.1.1},
   url     = {https://github.com/AI-Pop-Up-Lab/synthframe}
 }
 ```
@@ -30,8 +34,8 @@ $$
 
 ## Install the R package
 
-Download the [SynthFrame 0.1.0 source package](https://github.com/AI-Pop-Up-Lab/synthframe/releases/download/v0.1.0/synthframe_0.1.0.tar.gz)
-from the [package release](https://github.com/AI-Pop-Up-Lab/synthframe/releases/tag/v0.1.0).
+Download the [SynthFrame 0.1.1 source package](https://github.com/AI-Pop-Up-Lab/synthframe/releases/download/v0.1.1/synthframe_0.1.1.tar.gz)
+from the [package release](https://github.com/AI-Pop-Up-Lab/synthframe/releases/tag/v0.1.1).
 Run the following in R from the folder containing the archive. SynthFrame
 requires R 4.1 or later.
 
@@ -39,7 +43,7 @@ requires R 4.1 or later.
 install.packages(c("CholWishart", "gKRLS", "Matrix", "mgcv", "mvtnorm",
                    "reformulas", "SQUAREM", "vglmer"),
                  repos = "https://cloud.r-project.org")
-install.packages("synthframe_0.1.0.tar.gz", repos = NULL, type = "source")
+install.packages("synthframe_0.1.1.tar.gz", repos = NULL, type = "source")
 library(synthframe)
 help("MasterP", package = "synthframe")
 ```
