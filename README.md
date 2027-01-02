@@ -1,4 +1,4 @@
-# SynthFrame <img src="man/figures/logo.png" align="right" width="180" alt="SynthFrame logo, an automaton assembling a geometric grid">
+# SynthFrame <img src="man/figures/logo.png" align="right" width="180" alt="SynthFrame logo, a robot placing a yellow square in a colorful grid above the SynthFrame wordmark">
 
 SynthFrame extends population stratification frames with categorical survey outcomes.
 
